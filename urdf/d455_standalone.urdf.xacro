@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<!--
+Standalone RealSense D455 camera URDF for visualization and testing.
+This file demonstrates the camera without any parent robot.
+-->
+<robot name="d455_standalone" xmlns:xacro="http://ros.org/wiki/xacro">
+  
+  <!-- Include the D455 macro -->
+  <xacro:include filename="$(find realsense_d455_gazebo_description)/urdf/d455_macro.urdf.xacro"/>
+  
+  <!-- World link (fixed reference) -->
+  <link name="world"/>
+  
+  <!-- Camera mounting -->
+  <xacro:realsense_d455 
+    parent="world" 
+    name="camera"
+    use_nominal_extrinsics="true"
+    use_gazebo="false">
+    <origin xyz="0 0 0.5" rpy="0 0 0"/>
+  </xacro:realsense_d455>
+  
+</robot>

@@ -1,0 +1,58 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>realsense_d455_gazebo_description</name>
+  <version>1.0.0</version>
+  <description>
+    ROS2 Jazzy package providing URDF/Xacro description and Gazebo simulation 
+    support for Intel RealSense D455 camera. Designed for integration with 
+    Open Manipulator-X and other robotic platforms.
+  </description>
+  
+  <maintainer email="tele@robotics.local">Tele</maintainer>
+  <license>Apache-2.0</license>
+  
+  <author>Intel RealSense</author>
+  <author>Tele</author>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <!-- Build dependencies -->
+  <build_depend>xacro</build_depend>
+  
+  <!-- Runtime/execution dependencies -->
+  <exec_depend>xacro</exec_depend>
+  <exec_depend>urdf</exec_depend>
+  <exec_depend>robot_state_publisher</exec_depend>
+  <exec_depend>joint_state_publisher</exec_depend>
+  <exec_depend>joint_state_publisher_gui</exec_depend>
+  
+  <!-- Gazebo simulation (runtime only) -->
+  <exec_depend>ros_gz_sim</exec_depend>
+  <exec_depend>ros_gz_bridge</exec_depend>
+  <exec_depend>gz_ros2_control</exec_depend>
+  
+  <!-- ROS2 messages (runtime only) -->
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>rosgraph_msgs</exec_depend>
+  
+  <!-- Image handling (runtime only) -->
+  <exec_depend>image_transport</exec_depend>
+  <exec_depend>camera_info_manager</exec_depend>
+  <exec_depend>compressed_image_transport</exec_depend>
+  
+  <!-- Visualization (runtime only) -->
+  <exec_depend>rviz2</exec_depend>
+  
+  <!-- Optional: For integration with Open Manipulator -->
+  <exec_depend>open_manipulator_description</exec_depend>
+  
+  <test_depend>ament_lint_auto</test_depend>
+  <test_depend>ament_lint_common</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

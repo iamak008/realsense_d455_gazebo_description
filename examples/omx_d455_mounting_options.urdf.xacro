@@ -1,0 +1,107 @@
+<?xml version="1.0"?>
+<!--
+Example: Multiple mounting configurations for D455 on Open Manipulator-X
+This file demonstrates different camera mounting positions.
+-->
+<robot name="omx_d455_mounting_examples" xmlns:xacro="http://ros.org/wiki/xacro">
+  
+  <!-- Include D455 camera macro -->
+  <xacro:include filename="$(find realsense_d455_gazebo_description)/urdf/d455_macro.urdf.xacro"/>
+  
+  <!-- 
+  MOUNTING OPTION 1: Forward-facing on wrist (link5)
+  Best for: Manipulation tasks, object recognition during grasping
+  -->
+  <xacro:macro name="d455_wrist_forward" params="parent camera_name:=camera_wrist">
+    <xacro:realsense_d455 
+      parent="${parent}" 
+      name="${camera_name}"
+      use_nominal_extrinsics="true"
+      use_gazebo="true"
+      enable_pointCloud="true">
+      <origin xyz="0.05 0 0.03" rpy="0 0 0"/>
+    </xacro:realsense_d455>
+  </xacro:macro>
+  
+  <!-- 
+  MOUNTING OPTION 2: Downward-facing on wrist (link5)
+  Best for: Table inspection, top-down view of workspace
+  -->
+  <xacro:macro name="d455_wrist_down" params="parent camera_name:=camera_wrist">
+    <xacro:realsense_d455 
+      parent="${parent}" 
+      name="${camera_name}"
+      use_nominal_extrinsics="true"
+      use_gazebo="true"
+      enable_pointCloud="true">
+      <!-- Pitched 90 degrees down (1.5708 rad) -->
+      <origin xyz="0.04 0 0.01" rpy="0 1.5708 0"/>
+    </xacro:realsense_d455>
+  </xacro:macro>
+  
+  <!-- 
+  MOUNTING OPTION 3: Angled on wrist (link5)
+  Best for: Combined forward and downward view, versatile positioning
+  -->
+  <xacro:macro name="d455_wrist_angled" params="parent camera_name:=camera_wrist">
+    <xacro:realsense_d455 
+      parent="${parent}" 
+      name="${camera_name}"
+      use_nominal_extrinsics="true"
+      use_gazebo="true"
+      enable_pointCloud="true">
+      <!-- Pitched 45 degrees down (0.7854 rad) -->
+      <origin xyz="0.05 0 0.02" rpy="0 0.7854 0"/>
+    </xacro:realsense_d455>
+  </xacro:macro>
+  
+  <!-- 
+  MOUNTING OPTION 4: Side-mounted on base (link1)
+  Best for: External observation, fixed workspace monitoring
+  -->
+  <xacro:macro name="d455_base_external" params="parent camera_name:=camera_external">
+    <xacro:realsense_d455 
+      parent="${parent}" 
+      name="${camera_name}"
+      use_nominal_extrinsics="true"
+      use_gazebo="true"
+      enable_pointCloud="true">
+      <!-- Positioned to the side, facing workspace -->
+      <origin xyz="0.3 0.2 0.4" rpy="0 0.3 -0.7854"/>
+    </xacro:realsense_d455>
+  </xacro:macro>
+  
+  <!-- 
+  MOUNTING OPTION 5: Above gripper mount (end_effector_link if available)
+  Best for: In-hand manipulation, precise gripper guidance
+  Note: Use this only if end_effector_link exists in your URDF
+  -->
+  <xacro:macro name="d455_gripper_mount" params="parent camera_name:=camera_gripper">
+    <xacro:realsense_d455 
+      parent="${parent}" 
+      name="${camera_name}"
+      use_nominal_extrinsics="true"
+      use_gazebo="true"
+      enable_pointCloud="true">
+      <!-- Positioned slightly above and forward of gripper -->
+      <origin xyz="0.03 0 0.02" rpy="0 0 0"/>
+    </xacro:realsense_d455>
+  </xacro:macro>
+
+  <!--
+  USAGE INSTRUCTIONS:
+  
+  To use any of these mounting configurations in your robot URDF:
+  
+  1. Include this file or copy the desired macro
+  2. Call the macro with your parent link:
+  
+  Example for forward-facing wrist mount:
+  <xacro:include filename="$(find realsense_d455_gazebo_description)/examples/omx_d455_mounting_options.urdf.xacro"/>
+  <xacro:d455_wrist_forward parent="link5" camera_name="my_camera"/>
+  
+  Example for downward-facing mount:
+  <xacro:d455_wrist_down parent="link5" camera_name="my_camera"/>
+  -->
+  
+</robot>

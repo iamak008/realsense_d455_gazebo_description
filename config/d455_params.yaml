@@ -1,0 +1,86 @@
+# RealSense D455 Camera Configuration
+# Default parameters for the D455 camera
+
+camera:
+  ros__parameters:
+    # Camera identification
+    camera_name: "camera"
+    camera_namespace: ""
+    
+    # Image stream configuration
+    enable_color: true
+    enable_depth: true
+    enable_infra1: true
+    enable_infra2: true
+    enable_pointcloud: true
+    
+    # Resolution and frame rates
+    color:
+      width: 1920
+      height: 1080
+      fps: 30
+      format: "RGB8"
+    
+    depth:
+      width: 1280
+      height: 720
+      fps: 30
+      format: "Z16"
+    
+    infra:
+      width: 1280
+      height: 720
+      fps: 30
+      format: "Y8"
+    
+    # IMU configuration
+    enable_accel: true
+    enable_gyro: true
+    accel_fps: 250
+    gyro_fps: 400
+    unite_imu_method: false
+    
+    # Processing options
+    align_depth: false
+    filters: ""
+    clip_distance: -1.0  # -1 for no clipping
+    
+    # Point cloud options
+    pointcloud:
+      enable: true
+      stream_filter: 2  # 2 = color + depth
+      stream_index_filter: 0
+      ordered_pc: false
+      allow_no_texture_points: false
+      
+    # Spatial alignment
+    spatial:
+      align_to: "color"  # or "depth"
+    
+    # Publishing options
+    publish_tf: true
+    tf_publish_rate: 0.0  # 0 = publish with each frame
+    diagnostics_period: 0.0
+    
+    # Quality of Service
+    qos_overrides:
+      /camera/color/image_raw:
+        reliability: "best_effort"
+        durability: "volatile"
+        depth: 1
+      /camera/depth/image_raw:
+        reliability: "best_effort"
+        durability: "volatile"
+        depth: 1
+      /camera/infra1/image_raw:
+        reliability: "best_effort"
+        durability: "volatile"
+        depth: 1
+      /camera/infra2/image_raw:
+        reliability: "best_effort"
+        durability: "volatile"
+        depth: 1
+      /camera/imu:
+        reliability: "best_effort"
+        durability: "volatile"
+        depth: 100

@@ -1,0 +1,286 @@
+<?xml version="1.0"?>
+<!--
+Copyright 2023 Intel Corporation. All Rights Reserved.
+Modified for ROS2 Jazzy and Gazebo Harmonic integration.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+
+URDF macro for Intel RealSense D455 camera with Gazebo simulation support.
+-->
+
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+
+  <!-- Material definitions -->
+  <material name="aluminum">
+    <color rgba="0.5 0.5 0.5 1"/>
+  </material>
+
+  <material name="black">
+    <color rgba="0.0 0.0 0.0 1"/>
+  </material>
+
+  <!--
+  RealSense D455 Camera Macro
+  
+  This macro creates a complete D455 camera model with all sensor frames
+  and optional Gazebo sensor simulation.
+  
+  Parameters:
+    parent (required): Parent link name to attach camera to
+    name (default: camera): Prefix for all camera links and frames
+    use_nominal_extrinsics (default: false): Use factory calibration offsets
+    use_gazebo (default: false): Include Gazebo sensor plugins
+    *origin (required): Transform from parent to camera mounting point
+  -->
+  <xacro:macro name="realsense_d455" params="
+    parent
+    name:=camera
+    use_nominal_extrinsics:=false
+    use_gazebo:=false
+    topics_ns:=camera
+    visualize:=false
+    align_depth:=false
+    enable_pointCloud:=false
+    clip_distance:=-1.0
+    depth_width:=1280
+    depth_height:=720
+    depth_fps:=30
+    infra_width:=1280
+    infra_height:=720
+    infra_fps:=30
+    color_width:=1920
+    color_height:=1080
+    color_fps:=30
+    unite_imu_method:=false
+    accel_fps:=250
+    gyro_fps:=400
+    *origin">
+
+    <xacro:property name="M_PI" value="3.1415926535897931"/>
+
+    <!-- Physical properties from D455 datasheet (Revision 009) -->
+    
+    <!-- Camera extrinsic offsets (nominal factory calibration) -->
+    <xacro:property name="d455_cam_depth_to_infra1_offset" value="0.0"/>
+    <xacro:property name="d455_cam_depth_to_infra2_offset" value="-0.095"/>
+    <xacro:property name="d455_cam_depth_to_color_offset" value="-0.059"/>
+    
+    <!-- IMU offsets from depth sensor -->
+    <xacro:property name="d455_cam_depth_to_accel_offset_x" value="-0.01174"/>
+    <xacro:property name="d455_cam_depth_to_accel_offset_y" value="-0.00552"/>
+    <xacro:property name="d455_cam_depth_to_accel_offset_z" value="0.0051"/>
+    
+    <xacro:property name="d455_cam_depth_to_gyro_offset_x" value="-0.01174"/>
+    <xacro:property name="d455_cam_depth_to_gyro_offset_y" value="-0.00552"/>
+    <xacro:property name="d455_cam_depth_to_gyro_offset_z" value="0.0051"/>
+
+    <!-- Physical dimensions (meters) -->
+    <xacro:property name="d455_cam_width" value="0.124"/>
+    <xacro:property name="d455_cam_height" value="0.029"/>
+    <xacro:property name="d455_cam_depth" value="0.026"/>
+    <xacro:property name="d455_cam_mount_from_center_offset" value="0.0158"/>
+    
+    <!-- Glass cover and depth sensor positioning -->
+    <xacro:property name="d455_glass_to_front" value="0.1e-3"/>
+    <xacro:property name="d455_zero_depth_to_glass" value="4.55e-3"/>
+    <xacro:property name="d455_mesh_x_offset" 
+      value="${d455_cam_mount_from_center_offset - d455_glass_to_front - d455_zero_depth_to_glass}"/>
+
+    <!-- Depth sensor position relative to bottom screw mount -->
+    <xacro:property name="d455_cam_depth_px" value="${d455_cam_mount_from_center_offset}"/>
+    <xacro:property name="d455_cam_depth_py" value="0.0475"/>
+    <xacro:property name="d455_cam_depth_pz" value="${d455_cam_height/2}"/>
+
+    <!-- Camera mounting joint -->
+    <joint name="${name}_joint" type="fixed">
+      <xacro:insert_block name="origin"/>
+      <parent link="${parent}"/>
+      <child link="${name}_bottom_screw_frame"/>
+    </joint>
+    
+    <link name="${name}_bottom_screw_frame"/>
+
+    <!-- Camera body link -->
+    <joint name="${name}_link_joint" type="fixed">
+      <origin xyz="${d455_mesh_x_offset} ${d455_cam_depth_py} ${d455_cam_depth_pz}" rpy="0 0 0"/>
+      <parent link="${name}_bottom_screw_frame"/>
+      <child link="${name}_link"/>
+    </joint>
+
+    <link name="${name}_link">
+      <visual>
+        <origin xyz="${d455_zero_depth_to_glass + d455_glass_to_front} ${-d455_cam_depth_py} 0" 
+                rpy="${M_PI/2} 0 ${M_PI/2}"/>
+        <geometry>
+          <mesh filename="package://realsense_d455_gazebo_description/meshes/d455.stl" 
+                scale="0.001 0.001 0.001"/>
+        </geometry>
+        <material name="aluminum"/>
+      </visual>
+      
+      <collision>
+        <origin xyz="${d455_zero_depth_to_glass - d455_cam_depth/2} ${-d455_cam_depth_py} 0" rpy="0 0 0"/>
+        <geometry>
+          <box size="${d455_cam_depth} ${d455_cam_width} ${d455_cam_height}"/>
+        </geometry>
+      </collision>
+      
+      <inertial>
+        <mass value="0.072"/>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <inertia ixx="0.003881243" ixy="0.0" ixz="0.0" 
+                 iyy="0.000498940" iyz="0.0" izz="0.003879257"/>
+      </inertial>
+    </link>
+
+    <!-- Depth camera frame -->
+    <joint name="${name}_depth_joint" type="fixed">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <parent link="${name}_link"/>
+      <child link="${name}_depth_frame"/>
+    </joint>
+    <link name="${name}_depth_frame"/>
+
+    <joint name="${name}_depth_optical_joint" type="fixed">
+      <origin xyz="0 0 0" rpy="${-M_PI/2} 0 ${-M_PI/2}"/>
+      <parent link="${name}_depth_frame"/>
+      <child link="${name}_depth_optical_frame"/>
+    </joint>
+    <link name="${name}_depth_optical_frame"/>
+
+    <!-- Left infrared camera frame -->
+    <joint name="${name}_infra1_joint" type="fixed">
+      <origin xyz="0 ${d455_cam_depth_to_infra1_offset} 0" rpy="0 0 0"/>
+      <parent link="${name}_link"/>
+      <child link="${name}_infra1_frame"/>
+    </joint>
+    <link name="${name}_infra1_frame"/>
+
+    <joint name="${name}_infra1_optical_joint" type="fixed">
+      <origin xyz="0 0 0" rpy="${-M_PI/2} 0 ${-M_PI/2}"/>
+      <parent link="${name}_infra1_frame"/>
+      <child link="${name}_infra1_optical_frame"/>
+    </joint>
+    <link name="${name}_infra1_optical_frame"/>
+
+    <!-- Right infrared camera frame -->
+    <joint name="${name}_infra2_joint" type="fixed">
+      <origin xyz="0 ${d455_cam_depth_to_infra2_offset} 0" rpy="0 0 0"/>
+      <parent link="${name}_link"/>
+      <child link="${name}_infra2_frame"/>
+    </joint>
+    <link name="${name}_infra2_frame"/>
+
+    <joint name="${name}_infra2_optical_joint" type="fixed">
+      <origin xyz="0 0 0" rpy="${-M_PI/2} 0 ${-M_PI/2}"/>
+      <parent link="${name}_infra2_frame"/>
+      <child link="${name}_infra2_optical_frame"/>
+    </joint>
+    <link name="${name}_infra2_optical_frame"/>
+
+    <!-- Color camera frame -->
+    <joint name="${name}_color_joint" type="fixed">
+      <origin xyz="0 ${d455_cam_depth_to_color_offset} 0" rpy="0 0 0"/>
+      <parent link="${name}_link"/>
+      <child link="${name}_color_frame"/>
+    </joint>
+    <link name="${name}_color_frame"/>
+
+    <joint name="${name}_color_optical_joint" type="fixed">
+      <origin xyz="0 0 0" rpy="${-M_PI/2} 0 ${-M_PI/2}"/>
+      <parent link="${name}_color_frame"/>
+      <child link="${name}_color_optical_frame"/>
+    </joint>
+    <link name="${name}_color_optical_frame"/>
+
+    <!-- IMU frames -->
+    <joint name="${name}_accel_joint" type="fixed">
+      <origin xyz="${d455_cam_depth_to_accel_offset_x} ${d455_cam_depth_to_accel_offset_y} ${d455_cam_depth_to_accel_offset_z}" 
+              rpy="0 0 0"/>
+      <parent link="${name}_link"/>
+      <child link="${name}_accel_frame"/>
+    </joint>
+    <link name="${name}_accel_frame"/>
+
+    <joint name="${name}_accel_optical_joint" type="fixed">
+      <origin xyz="0 0 0" rpy="${-M_PI/2} 0 ${-M_PI/2}"/>
+      <parent link="${name}_accel_frame"/>
+      <child link="${name}_accel_optical_frame"/>
+    </joint>
+    <link name="${name}_accel_optical_frame"/>
+
+    <joint name="${name}_gyro_joint" type="fixed">
+      <origin xyz="${d455_cam_depth_to_gyro_offset_x} ${d455_cam_depth_to_gyro_offset_y} ${d455_cam_depth_to_gyro_offset_z}" 
+              rpy="0 0 0"/>
+      <parent link="${name}_link"/>
+      <child link="${name}_gyro_frame"/>
+    </joint>
+    <link name="${name}_gyro_frame"/>
+
+    <joint name="${name}_gyro_optical_joint" type="fixed">
+      <origin xyz="0 0 0" rpy="${-M_PI/2} 0 ${-M_PI/2}"/>
+      <parent link="${name}_gyro_frame"/>
+      <child link="${name}_gyro_optical_frame"/>
+    </joint>
+    <link name="${name}_gyro_optical_frame"/>
+
+    <!-- Unified IMU frame (if using united IMU method) -->
+    <joint name="${name}_imu_joint" type="fixed">
+      <origin xyz="${d455_cam_depth_to_gyro_offset_x} ${d455_cam_depth_to_gyro_offset_y} ${d455_cam_depth_to_gyro_offset_z}" 
+              rpy="0 0 0"/>
+      <parent link="${name}_link"/>
+      <child link="${name}_imu_frame"/>
+    </joint>
+    <link name="${name}_imu_frame"/>
+
+    <joint name="${name}_imu_optical_joint" type="fixed">
+      <origin xyz="0 0 0" rpy="${-M_PI/2} 0 ${-M_PI/2}"/>
+      <parent link="${name}_imu_frame"/>
+      <child link="${name}_imu_optical_frame"/>
+    </joint>
+    <link name="${name}_imu_optical_frame"/>
+
+    <!-- Include Gazebo plugins if requested -->
+    <xacro:if value="${use_gazebo}">
+      <xacro:include filename="$(find realsense_d455_gazebo_description)/urdf/d455_gazebo.urdf.xacro"/>
+      <xacro:d455_gazebo_sensors
+        camera_name="${name}"
+        reference_link="${name}_link"
+        topics_ns="${topics_ns}"
+        depth_optical_frame="${name}_depth_optical_frame"
+        color_optical_frame="${name}_color_optical_frame"
+        infrared1_optical_frame="${name}_infra1_optical_frame"
+        infrared2_optical_frame="${name}_infra2_optical_frame"
+        accel_optical_frame="${name}_accel_optical_frame"
+        gyro_optical_frame="${name}_gyro_optical_frame"
+        visualize="${visualize}"
+        align_depth="${align_depth}"
+        enable_pointCloud="${enable_pointCloud}"
+        clip_distance="${clip_distance}"
+        depth_width="${depth_width}"
+        depth_height="${depth_height}"
+        depth_fps="${depth_fps}"
+        infra_width="${infra_width}"
+        infra_height="${infra_height}"
+        infra_fps="${infra_fps}"
+        color_width="${color_width}"
+        color_height="${color_height}"
+        color_fps="${color_fps}"
+        unite_imu_method="${unite_imu_method}"
+        accel_fps="${accel_fps}"
+        gyro_fps="${gyro_fps}"/>
+    </xacro:if>
+
+  </xacro:macro>
+
+</robot>

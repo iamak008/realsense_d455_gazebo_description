@@ -1,0 +1,80 @@
+# Gazebo-ROS Bridge Configuration for RealSense D455 Camera
+# This file defines the topic mappings between Gazebo and ROS2
+
+# Format:
+# - ros_topic_name: ROS2 topic name
+#   gz_topic_name: Gazebo topic name
+#   ros_type_name: ROS2 message type
+#   gz_type_name: Gazebo message type
+
+# Color camera image
+- ros_topic_name: /camera/color/image_raw
+  gz_topic_name: /camera/color/image_raw
+  ros_type_name: sensor_msgs/msg/Image
+  gz_type_name: gz.msgs.Image
+
+# Color camera info
+- ros_topic_name: /camera/color/camera_info
+  gz_topic_name: /camera/color/camera_info
+  ros_type_name: sensor_msgs/msg/CameraInfo
+  gz_type_name: gz.msgs.CameraInfo
+
+# Depth image
+- ros_topic_name: /camera/depth/image_raw
+  gz_topic_name: /camera/depth/image_raw
+  ros_type_name: sensor_msgs/msg/Image
+  gz_type_name: gz.msgs.Image
+
+# Depth camera info
+- ros_topic_name: /camera/depth/camera_info
+  gz_topic_name: /camera/depth/camera_info
+  ros_type_name: sensor_msgs/msg/CameraInfo
+  gz_type_name: gz.msgs.CameraInfo
+
+# Infrared camera 1 (left)
+- ros_topic_name: /camera/infra1/image_raw
+  gz_topic_name: /camera/infra1/image_raw
+  ros_type_name: sensor_msgs/msg/Image
+  gz_type_name: gz.msgs.Image
+
+# Infrared camera 1 info
+- ros_topic_name: /camera/infra1/camera_info
+  gz_topic_name: /camera/infra1/camera_info
+  ros_type_name: sensor_msgs/msg/CameraInfo
+  gz_type_name: gz.msgs.CameraInfo
+
+# Infrared camera 2 (right)
+- ros_topic_name: /camera/infra2/image_raw
+  gz_topic_name: /camera/infra2/image_raw
+  ros_type_name: sensor_msgs/msg/Image
+  gz_type_name: gz.msgs.Image
+
+# Infrared camera 2 info
+- ros_topic_name: /camera/infra2/camera_info
+  gz_topic_name: /camera/infra2/camera_info
+  ros_type_name: sensor_msgs/msg/CameraInfo
+  gz_type_name: gz.msgs.CameraInfo
+
+# IMU data
+- ros_topic_name: /camera/imu
+  gz_topic_name: /camera/imu
+  ros_type_name: sensor_msgs/msg/Imu
+  gz_type_name: gz.msgs.IMU
+
+# Point cloud (if enabled)
+- ros_topic_name: /camera/points
+  gz_topic_name: /camera/points
+  ros_type_name: sensor_msgs/msg/PointCloud2
+  gz_type_name: gz.msgs.PointCloudPacked
+
+# RGBD combined (if enabled)
+- ros_topic_name: /camera/rgbd
+  gz_topic_name: /camera/rgbd
+  ros_type_name: sensor_msgs/msg/Image
+  gz_type_name: gz.msgs.Image
+
+# Clock for simulation time synchronization
+- ros_topic_name: /clock
+  gz_topic_name: /clock
+  ros_type_name: rosgraph_msgs/msg/Clock
+  gz_type_name: gz.msgs.Clock

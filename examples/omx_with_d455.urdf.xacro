@@ -1,0 +1,82 @@
+<?xml version="1.0"?>
+<!--
+Example: RealSense D455 integrated with Open Manipulator-X
+This file shows how to attach the D455 camera to the OM-X end effector.
+-->
+<robot name="omx_with_d455" xmlns:xacro="http://ros.org/wiki/xacro">
+  
+  <!-- Arguments for Open Manipulator-X -->
+  <xacro:arg name="prefix" default=""/>
+  <xacro:arg name="use_sim" default="false"/>
+  <xacro:arg name="use_fake_hardware" default="false"/>
+  <xacro:arg name="fake_sensor_commands" default="false"/>
+  <xacro:arg name="port_name" default="/dev/ttyUSB0"/>
+  <xacro:arg name="ros2_control_type" default="open_manipulator_x_position"/>
+  
+  <!-- Arguments for D455 camera -->
+  <xacro:arg name="camera_name" default="camera"/>
+  <xacro:arg name="enable_camera_gazebo" default="true"/>
+  <xacro:arg name="enable_pointCloud" default="true"/>
+  
+  <!-- Include Open Manipulator-X -->
+  <xacro:include filename="$(find open_manipulator_description)/gazebo/open_manipulator_x.gazebo.xacro"/>
+  <xacro:include filename="$(find open_manipulator_description)/urdf/open_manipulator_x/open_manipulator_x_arm.urdf.xacro"/>
+  <xacro:include filename="$(find open_manipulator_description)/ros2_control/$(arg ros2_control_type).ros2_control.xacro"/>
+  
+  <!-- Include D455 camera macro -->
+  <xacro:include filename="$(find realsense_d455_gazebo_description)/urdf/d455_macro.urdf.xacro"/>
+  
+  <!-- World and base setup -->
+  <link name="world"/>
+  
+  <joint name="$(arg prefix)world_fixed" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <parent link="world"/>
+    <child link="$(arg prefix)link1"/>
+  </joint>
+  
+  <!-- Open Manipulator-X robot -->
+  <xacro:open_manipulator_x prefix="$(arg prefix)"/>
+  <xacro:open_manipulator_x_gazebo prefix="$(arg prefix)"/>
+  
+  <xacro:open_manipulator_x_system
+    name="OpenManipulatorXSystem" 
+    prefix="$(arg prefix)" 
+    use_sim="$(arg use_sim)"
+    use_fake_hardware="$(arg use_fake_hardware)"
+    fake_sensor_commands="$(arg fake_sensor_commands)"
+    port_name="$(arg port_name)"/>
+  
+  <!-- Attach D455 camera to end effector (link5) -->
+  <xacro:realsense_d455 
+    parent="$(arg prefix)link5" 
+    name="$(arg camera_name)"
+    use_nominal_extrinsics="true"
+    use_gazebo="$(arg enable_camera_gazebo)"
+    topics_ns="$(arg camera_name)"
+    visualize="false"
+    enable_pointCloud="$(arg enable_pointCloud)"
+    align_depth="false"
+    depth_width="1280"
+    depth_height="720"
+    depth_fps="30"
+    color_width="1920"
+    color_height="1080"
+    color_fps="30">
+    <!-- 
+    Camera mounting position on link5 (wrist):
+    - Positioned forward and slightly up from wrist joint
+    - No rotation (camera faces same direction as end effector)
+    - Adjust these values based on your physical camera mount
+    -->
+    <origin xyz="0.05 0 0.03" rpy="0 0 0"/>
+  </xacro:realsense_d455>
+  
+  <!-- Gazebo ros2_control plugin -->
+  <gazebo>
+    <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+      <parameters>$(find open_manipulator_bringup)/config/open_manipulator_x/hardware_controller_manager.yaml</parameters>
+    </plugin>
+  </gazebo>
+  
+</robot>
